@@ -1,0 +1,25 @@
+{
+  "buildCommand": "cd ../.. && pnpm install && pnpm build --filter=client",
+  "outputDirectory": ".next",
+  "installCommand": "cd ../.. && pnpm install",
+  "framework": "nextjs",
+  "note": "This file is for Vercel. For Cloudflare Pages, use _pages.toml instead",
+  "rewrites": [
+    {
+      "source": "/api/products/:path*",
+      "destination": "https://neuraltale-api-gateway.your-subdomain.workers.dev/products/:path*"
+    },
+    {
+      "source": "/api/orders/:path*", 
+      "destination": "https://neuraltale-api-gateway.your-subdomain.workers.dev/orders/:path*"
+    },
+    {
+      "source": "/api/payments/:path*",
+      "destination": "https://neuraltale-api-gateway.your-subdomain.workers.dev/payments/:path*"
+    },
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://neuraltale-api-gateway.your-subdomain.workers.dev/auth/:path*"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Cloudflare Pages build configuration for Neuraltale Client
+# Place this file at the project root for proper build detection
+
+[build]
+  command = "pnpm install && pnpm build --filter=client"
+  publish = "apps/client/.next/static"
+
+[build.environment]
+  NODE_VERSION = "18"
+  PNPM_VERSION = "9.0.0"

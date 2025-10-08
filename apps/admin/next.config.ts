@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Remove static export for now due to Clerk dynamic routes
+  // output: "export",
+  // trailingSlash: true,
+  // skipTrailingSlashRedirect: true,
   images:{
+    // unoptimized: true, // Only needed for static export
     remotePatterns:[
       {
         protocol:"https",

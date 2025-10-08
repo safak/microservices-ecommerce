@@ -1,0 +1,13 @@
+# Railway deployment configuration for product-service
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+
+[nixpacks]
+install = "cd ../.. && npm install -g pnpm && pnpm install"
+build = "cd ../.. && pnpm build --filter=product-service"
+start = "cd apps/product-service && node dist/index.js"
