@@ -1,0 +1,32 @@
+# Cloudflare Pages configuration for client app
+name = "neuraltale-client"
+compatibility_date = "2024-10-01"
+
+[build]
+command = "pnpm install && pnpm build --filter=client"
+destination = "apps/client/.next"
+root_dir = "/"
+
+[build.environment]
+NODE_VERSION = "18"
+PNPM_VERSION = "9.0.0"
+
+[[redirects]]
+from = "/api/products/*"
+to = "https://neuraltale-api.your-subdomain.workers.dev/products/:splat"
+status = 200
+
+[[redirects]]
+from = "/api/orders/*" 
+to = "https://neuraltale-api.your-subdomain.workers.dev/orders/:splat"
+status = 200
+
+[[redirects]]
+from = "/api/payments/*"
+to = "https://neuraltale-api.your-subdomain.workers.dev/payments/:splat"
+status = 200
+
+[[redirects]]
+from = "/api/auth/*"
+to = "https://neuraltale-api.your-subdomain.workers.dev/auth/:splat"
+status = 200

@@ -1,0 +1,30 @@
+name = "neuraltale-api-gateway"
+main = "index.js"
+compatibility_date = "2024-10-01"
+
+# Service bindings to other workers
+[[services]]
+binding = "PRODUCT_SERVICE"
+service = "neuraltale-product-service"
+
+[[services]]
+binding = "ORDER_SERVICE"
+service = "neuraltale-order-service"
+
+[[services]]
+binding = "PAYMENT_SERVICE"
+service = "neuraltale-payment-service"
+
+[[services]]
+binding = "AUTH_SERVICE" 
+service = "neuraltale-auth-service"
+
+# Environment variables
+[vars]
+ENVIRONMENT = "production"
+
+# Secrets (set via wrangler secret put)
+# CLERK_SECRET_KEY
+# STRIPE_SECRET_KEY
+# GOOGLE_CLIENT_ID
+# GOOGLE_CLIENT_SECRET

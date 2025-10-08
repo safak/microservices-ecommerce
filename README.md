@@ -1,135 +1,101 @@
-# Turborepo starter
+# Development Setup Guide
 
-This Turborepo starter is maintained by the Turborepo core team.
+## Prerequisites
+1. **Docker Desktop** - Install and start Docker Desktop
+2. **Node.js 18+** - Already have this ✓
+3. **pnpm** - Already have this ✓
 
-## Using this example
+## Setup Steps
 
-Run the following command:
-
-```sh
-npx create-turbo@latest
+### 1. Install Dependencies
+```bash
+pnpm install
 ```
 
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+### 2. Start Kafka (Required for all services)
+```bash
+cd packages/kafka
+docker-compose up -d
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+### 3. Setup Databases
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+#### PostgreSQL (for product-service)
+```bash
+# Install PostgreSQL locally or use Docker
+docker run --name postgres -e POSTGRES_PASSWORD=password -e POSTGRES_DB=products -p 5432:5432 -d postgres:13
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+# Update DATABASE_URL in apps/product-service/.env
+DATABASE_URL="postgresql://postgres:password@localhost:5432/products"
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+#### MongoDB (for order-service)
+```bash
+# Install MongoDB locally or use Docker
+docker run --name mongodb -p 27017:27017 -d mongo:latest
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+# Update MONGO_URI in apps/order-service/.env
+MONGO_URI="mongodb://localhost:27017/orders"
 ```
 
-### Remote Caching
+### 4. Setup External Services
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+#### Clerk Authentication
+1. Create account at https://clerk.com
+2. Get your keys and update all .env files:
+   - `CLERK_SECRET_KEY` (for backend services)
+   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (for frontend apps)
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+#### Stripe (for payments)
+1. Create account at https://stripe.com
+2. Update `apps/payment-service/.env`:
+   - `STRIPE_SECRET_KEY`
+   - `STRIPE_WEBHOOK_SECRET`
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+### 5. Generate Prisma Client
+```bash
+pnpm turbo db:generate --filter=@repo/product-db
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+### 6. Run Database Migrations
+```bash
+pnpm turbo db:migrate --filter=@repo/product-db
 ```
 
-## Useful Links
+### 7. Start All Services
+```bash
+pnpm dev
+```
 
-Learn more about the power of Turborepo:
+## Service Ports
+- product-service: http://localhost:8000
+- order-service: http://localhost:8001  
+- payment-service: http://localhost:8002
+- auth-service: http://localhost:8003
+- client: http://localhost:3002
+- admin: http://localhost:3003
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+## Troubleshooting
+
+### Common Issues
+1. **"turbo not found"** - Run `pnpm install` first
+2. **Services failing to start** - Check that Kafka is running
+3. **Database connection errors** - Verify PostgreSQL/MongoDB are running
+4. **Auth errors** - Check Clerk keys are set correctly
+
+### Useful Commands
+```bash
+# Check if services are running
+pnpm turbo dev --filter=product-service  # Start single service
+pnpm turbo build                          # Build all packages
+pnpm turbo check-types                    # TypeScript check
+
+# Database operations
+pnpm turbo db:generate --filter=@repo/product-db
+pnpm turbo db:migrate --filter=@repo/product-db
+
+# Kafka operations
+cd packages/kafka
+docker-compose up -d    # Start Kafka
+docker-compose down     # Stop Kafka
+```

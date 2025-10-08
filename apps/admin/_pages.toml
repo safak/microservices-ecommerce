@@ -1,0 +1,17 @@
+# Cloudflare Pages configuration for admin app
+name = "neuraltale-admin"
+compatibility_date = "2024-10-01"
+
+[build]
+command = "cd ../.. && pnpm install && pnpm build --filter=admin"
+destination = "apps/admin/.next"
+root_dir = ""
+
+[build.environment]
+NODE_VERSION = "18"
+PNPM_VERSION = "9.0.0"
+
+[[redirects]]
+from = "/api/*"
+to = "https://neuraltale-api.your-subdomain.workers.dev/:splat"
+status = 200

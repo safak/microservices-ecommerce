@@ -1,0 +1,16 @@
+name = "neuraltale-product-service"
+main = "index.js"
+compatibility_date = "2024-10-01"
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "neuraltale-products"
+database_id = "your-d1-database-id"
+
+# Environment variables
+[vars]
+ENVIRONMENT = "production"
+
+# Secrets (set via wrangler secret put)
+# CLERK_SECRET_KEY
